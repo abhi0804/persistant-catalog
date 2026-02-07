@@ -1,0 +1,22 @@
+
+-- IN SPARK SQL
+-- 1. Create and switch to a branch
+CREATE BRANCH experiment IN nessie;
+USE REFERENCE experiment IN nessie;
+
+-- 2. Perform a "dangerous" operation
+DELETE FROM db.users WHERE id = 1;
+
+-- 3. Verify it's gone on this branch
+SELECT * FROM db.users;
+
+-- 4. for comparing branches
+SELECT * FROM nessie.db.`users@experiment` EXCEPT SELECT * FROM nessie.db.`users@main`;
+
+-- 5. for merging branches
+MERGE BRANCH experiment INTO main IN nessie;
+
+
+-- IN TRINO SQL
+-- Trino sees the changes instantly without a refresh
+SELECT user_name, department FROM nessie.db.users;

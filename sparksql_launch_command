@@ -1,0 +1,16 @@
+# This command includes the Nessie SQL Extensions, which unlock the CREATE BRANCH and MERGE commands.
+
+docker exec -it spark-iceberg spark-sql \
+  --packages org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.5.0,org.projectnessie.nessie-integrations:nessie-spark-extensions-3.5_2.12:0.77.1 \
+  --conf spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions,org.projectnessie.spark.extensions.NessieSparkSessionExtensions \
+  --conf spark.sql.catalog.nessie=org.apache.iceberg.spark.SparkCatalog \
+  --conf spark.sql.catalog.nessie.catalog-impl=org.apache.iceberg.nessie.NessieCatalog \
+  --conf spark.sql.catalog.nessie.uri=http://nessie:19120/api/v1 \
+  --conf spark.sql.catalog.nessie.ref=main \
+  --conf spark.sql.catalog.nessie.warehouse=s3://warehouse \
+  --conf spark.sql.catalog.nessie.io-impl=org.apache.iceberg.aws.s3.S3FileIO \
+  --conf spark.sql.catalog.nessie.s3.endpoint=http://minio:9000 \
+  --conf spark.sql.catalog.nessie.s3.path-style-access=true \
+  --conf spark.sql.catalog.nessie.s3.access-key-id=admin \
+  --conf spark.sql.catalog.nessie.s3.secret-access-key=password \
+  --conf spark.sql.defaultCatalog=nessie
